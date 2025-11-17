@@ -1,6 +1,5 @@
-"""Gismo generator and template editor for KnuxTools"""
 __author__ = "SeasideRanger"
-__version__ = "1.5.3"
+__version__ = "1.5.5"
 __contributors__ = ["Skyth", "Knuxfan24"]
 
 import sys
@@ -37,7 +36,7 @@ BOOLEAN_ENUM = ['true', 'false']
 
 class EnumDelegate(QStyledItemDelegate):
     def createEditor(self, parent, option, index):
-        opts = index.data(Qt.ItemDataRole.UserRole + 1)
+        opts = index.data(int(Qt.ItemDataRole.UserRole) + 1)
         if isinstance(opts, list):
             cb = QComboBox(parent)
             cb.addItems(opts)
@@ -45,14 +44,14 @@ class EnumDelegate(QStyledItemDelegate):
         return super().createEditor(parent, option, index)
     def setEditorData(self, editor, index):
         if isinstance(editor, QComboBox):
-            current = index.data(Qt.ItemDataRole.DisplayRole)
+            current = index.data(int(Qt.ItemDataRole.DisplayRole))
             idx = editor.findText(current)
             editor.setCurrentIndex(idx if idx >= 0 else 0)
         else:
             super().setEditorData(editor, index)
     def setModelData(self, editor, model, index):
         if isinstance(editor, QComboBox):
-            model.setData(index, editor.currentText(), Qt.ItemDataRole.EditRole)
+            model.setData(index, editor.currentText(), int(Qt.ItemDataRole.EditRole))
         else:
             super().setModelData(editor, model, index)
 
@@ -61,24 +60,29 @@ class JsonEditor(QMainWindow):
 
         self.settings = QSettings("GismoBasher")
         self.exe_path = ""
+        self.font_scale = 12
         self.load_settings()
+        self.apply_font_settings()
 
         super().__init__()
         self.setWindowTitle("GismoBasher")
-        self.resize(800, 600)
+        self.resize(1000, 640)
 
         self.current_file = None
 
         toolbar = QToolBar()
         toolbar.setMovable(False)
         self.addToolBar(toolbar)
+        # Basic file actions
         for name, handler in [
             ("Open JSON", self.open_file),
-            ("Save JSON", self.save_as_file)
+            ("Save JSON", self.save_as_file),
         ]:
             act = QAction(name, self)
             act.triggered.connect(handler)
             toolbar.addAction(act)
+
+        # Settings action
 
         select_model_action = QAction("Select .model", self)
         select_model_action.triggered.connect(self.select_model_file)
@@ -112,7 +116,7 @@ class JsonEditor(QMainWindow):
         path_action.setDefaultWidget(path_widget)
         toolbar.addAction(path_action)
 
-        toolbar.setFixedWidth(1000)
+        toolbar.setFixedWidth(1200)
 
         for action in toolbar.actions():
             widget = toolbar.widgetForAction(action)
@@ -120,6 +124,7 @@ class JsonEditor(QMainWindow):
                 widget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
                 widget.setMaximumHeight(30)
 
+        # Side panel
         side_panel = QWidget()
         side_layout = QVBoxLayout(side_panel)
         side_layout.setContentsMargins(5,5,5,5)
@@ -130,6 +135,7 @@ class JsonEditor(QMainWindow):
         side_layout.addWidget(self.log_output)
         side_layout.addStretch()
 
+        # Ensure any buttons (if present) have reasonable sizes
         for button in side_panel.findChildren(QPushButton):
             font_metrics = button.fontMetrics()
             text_width = font_metrics.horizontalAdvance(button.text()) + 20  # Add padding
@@ -163,14 +169,21 @@ class JsonEditor(QMainWindow):
         main_layout.addWidget(bottom_panel, 1)
         self.setCentralWidget(central)
 
+    def apply_font_settings(self):
+        f = QFont()
+        f.setPointSize(self.font_scale)
+        QApplication.setFont(f)
+
     def log(self, message):
         self.log_output.append(message)
 
     def save_settings(self):
         self.settings.setValue("exe_path", self.exe_path)
+        self.settings.setValue("font_scale", self.font_scale)
         with open(SETTINGS_FILE, 'w') as f:
             json.dump({
-                "exe_path": self.exe_path
+                "exe_path": self.exe_path,
+                "font_scale": self.font_scale
             }, f, indent=2)
 
     def load_settings(self):
@@ -178,6 +191,7 @@ class JsonEditor(QMainWindow):
             with open(SETTINGS_FILE, 'r') as f:
                 s = json.load(f)
                 self.exe_path   = os.path.normpath(s.get("exe_path", ""))
+                self.font_scale = s.get("font_scale", 16)
 
     def refresh_template_list(self):
         self.template_selector.clear()
@@ -190,7 +204,7 @@ class JsonEditor(QMainWindow):
             self.template_selector.setCurrentIndex(0)
 
     def open_file(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Open JSON File", "", "JSON Files (*.json)")
+        path, _ = QFileDialog.getOpenFileName(self, "Open JSON File", str(BASE_DIR), "JSON Files (*.json)")
         if not path:
             return
         self.current_file = path
@@ -202,7 +216,7 @@ class JsonEditor(QMainWindow):
             self.log(f"ERROR: Failed to load JSON: {e}")
 
     def save_as_file(self):
-        default = os.path.join(os.getcwd(), "template.hedgehog.gismo_rangers.json")
+        default = str(BASE_DIR / "template.hedgehog.gismo_rangers.json")
         path, _ = QFileDialog.getSaveFileName(self, "Save As JSON", default, "*.hedgehog.gismo_rangers.json;;All Files (*)")
         if not path:
             return
@@ -222,19 +236,19 @@ class JsonEditor(QMainWindow):
         def walk(parent, value, path=()):
             parent.setFlags(parent.flags() | Qt.ItemFlag.ItemIsEditable)
             if isinstance(value, dict):
-                parent.setData(0, Qt.ItemDataRole.UserRole, 'dict')
+                parent.setData(0, int(Qt.ItemDataRole.UserRole), 'dict')
                 for k, v in value.items():
                     child = QTreeWidgetItem(parent)
                     child.setText(0, k)
                     walk(child, v, path + (k,))
             elif isinstance(value, list):
-                parent.setData(0, Qt.ItemDataRole.UserRole, 'list')
+                parent.setData(0, int(Qt.ItemDataRole.UserRole), 'list')
                 for i, v in enumerate(value):
                     child = QTreeWidgetItem(parent)
                     child.setText(0, str(i))
                     walk(child, v, path + (str(i),))
             else:
-                parent.setData(0, Qt.ItemDataRole.UserRole, 'value')
+                parent.setData(0, int(Qt.ItemDataRole.UserRole), 'value')
                 if isinstance(value, bool):
                     txt = 'true' if value else 'false'
                 elif value is None:
@@ -245,10 +259,10 @@ class JsonEditor(QMainWindow):
                 # enum choices
                 for kp, opts in ENUM_MAP.items():
                     if len(kp) == len(path) and path[-len(kp):] == kp:
-                        parent.setData(1, Qt.ItemDataRole.UserRole+1, opts)
+                        parent.setData(1, int(Qt.ItemDataRole.UserRole) + 1, opts)
                 # boolean enum
                 if txt in BOOLEAN_ENUM:
-                    parent.setData(1, Qt.ItemDataRole.UserRole+1, BOOLEAN_ENUM)
+                    parent.setData(1, int(Qt.ItemDataRole.UserRole) + 1, BOOLEAN_ENUM)
 
         walk(self.tree.invisibleRootItem(), data)
         self.tree.collapseAll()
@@ -272,7 +286,7 @@ class JsonEditor(QMainWindow):
             recurse(root.child(i))
 
     def tree_to_data(self, item):
-        t = item.data(0, Qt.ItemDataRole)
+        t = item.data(0, int(Qt.ItemDataRole.UserRole))
         if t == 'dict':
             data = {}
             for i in range(item.childCount()):
@@ -333,7 +347,7 @@ class JsonEditor(QMainWindow):
 
     def select_model_file(self):
         mpaths, _ = QFileDialog.getOpenFileNames(
-            self, "Select .model Files", "", "Model Files (*.model)"
+            self, "Select .model Files", str(BASE_DIR), "Model Files (*.model)"
         )
         if not mpaths:
             return
@@ -394,9 +408,6 @@ class JsonEditor(QMainWindow):
                     capture_output=True,
                     text=True
                 )
-                self.log(f"[bulletskel EXE stdout]\n{result.stdout.strip()}")
-                if result.stderr:
-                    self.log(f"[bulletskel EXE stderr]\n{result.stderr.strip()}")
             except Exception as e:
                 self.log(f"ERROR running EXE on {out_brk_json.name}: {e}")
                 continue
@@ -434,9 +445,7 @@ class JsonEditor(QMainWindow):
                     capture_output=True,
                     text=True
                 )
-                self.log(f"[gismo EXE stdout]\n{result.stdout.strip()}")
-                if result.stderr:
-                    self.log(f"[gismo EXE stderr]\n{result.stderr.strip()}")
+                self.log(result.stdout.strip())
 
             for ext in ('gismod', 'gismop'):
                 dst = model_dir / f"{name}.{ext}"
@@ -452,16 +461,14 @@ class JsonEditor(QMainWindow):
                         self.log(f"ERROR moving {name}.{ext}: {e}")
                 else:
                     self.log(f"Missing output: {name}.{ext}")
-
-    def open_settings(self):
-        dlg = SettingsDialog(self)
-        dlg.exec()
-
     def select_path(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Select an executable")
+        path, _ = QFileDialog.getOpenFileName(self, "Select an executable", str(BASE_DIR))
         if path:
             norm = os.path.normpath(path)
             self.path_input.setText(norm)
+            # Also update exe_path in memory so subsequent operations use it
+            self.exe_path = norm
+            self.save_settings()
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
