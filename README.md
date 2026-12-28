@@ -2,8 +2,17 @@
 A GUI launcher for executing Python scripts
 
 ## Requirements
-* `Python 3.x`
+* Latest version of `Python`
 * `PySide6`
+
+## Installation
+```bash
+python -m pip install --upgrade pip
+pip install pyside6
+```
+
+## Running the Launcher
+Use `SeasideTools.bat` or from the terminal
 
 ## Adding New Scripts
 
