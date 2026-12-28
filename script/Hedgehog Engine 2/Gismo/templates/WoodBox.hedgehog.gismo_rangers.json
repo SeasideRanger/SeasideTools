@@ -3,8 +3,8 @@
     "RangeIn": 1000.0,
     "RangeDistance": 200.0,
     "BasicParameters": {
-      "ModelName": "{model_name}",
-      "SkeletonName": "{model_name}",
+      "ModelName": "[placeholder]",
+      "SkeletonName": "[placeholder]_brk",
       "NoInstance": false
     },
     "Collision": {
@@ -15,7 +15,7 @@
         "Y": 1.0,
         "Z": 1.0
       },
-      "Mesh": "{model_name}",
+      "Mesh": "[placeholder]",
       "ShapeOffset": {
         "X": 0.0,
         "Y": 0.0,
@@ -28,12 +28,12 @@
       "Material": "None",
       "PhysicsParam": {
         "Mass": 1.0,
-        "Friction": 0.5,
+        "Friction": 1.0,
         "GravityFactor": 1.0,
-        "Restitution": 0.4,
-        "LinearDamping": 0.0,
-        "AngularDamping": 0.05,
-        "MaxLinearVelocity": 200.0
+        "Restitution": 1.0,
+        "LinearDamping": 1.0,
+        "AngularDamping": 1.0,
+        "MaxLinearVelocity": 1.0
       }
     },
     "ReactionIdle": {
@@ -80,12 +80,12 @@
         "KillTime": 0.0,
         "BreakMotionName": null,
         "Debris": {
-          "Gravity": 10.0,
-          "LifeTime": 30.0,
+          "Gravity": 1.0,
+          "LifeTime": 5.0,
           "Mass": 1.0,
-          "Friction": 0.3,
-          "ExplosionScale": 0.3,
-          "ImpulseScale": 0.5
+          "Friction": 1.0,
+          "ExplosionScale": 1.0,
+          "ImpulseScale": 1.0
         }
       }
     },
@@ -133,12 +133,12 @@
         "KillTime": 0.0,
         "BreakMotionName": null,
         "Debris": {
-          "Gravity": 10.0,
-          "LifeTime": 30.0,
+          "Gravity": 1.0,
+          "LifeTime": 5.0,
           "Mass": 1.0,
-          "Friction": 0.3,
-          "ExplosionScale": 0.3,
-          "ImpulseScale": 0.5
+          "Friction": 1.0,
+          "ExplosionScale": 1.0,
+          "ImpulseScale": 1.0
         }
       }
     },
@@ -186,12 +186,12 @@
         "KillTime": 0.0,
         "BreakMotionName": null,
         "Debris": {
-          "Gravity": 10.0,
-          "LifeTime": 30.0,
+          "Gravity": 1.0,
+          "LifeTime": 5.0,
           "Mass": 1.0,
-          "Friction": 0.3,
-          "ExplosionScale": 0.3,
-          "ImpulseScale": 0.5
+          "Friction": 1.0,
+          "ExplosionScale": 1.0,
+          "ImpulseScale": 1.0
         }
       }
     },
@@ -239,12 +239,12 @@
         "KillTime": 0.0,
         "BreakMotionName": null,
         "Debris": {
-          "Gravity": 10.0,
-          "LifeTime": 30.0,
+          "Gravity": 1.0,
+          "LifeTime": 5.0,
           "Mass": 1.0,
-          "Friction": 0.3,
-          "ExplosionScale": 0.3,
-          "ImpulseScale": 0.5
+          "Friction": 1.0,
+          "ExplosionScale": 1.0,
+          "ImpulseScale": 1.0
         }
       }
     },
@@ -292,20 +292,20 @@
         "KillTime": 0.0,
         "BreakMotionName": null,
         "Debris": {
-          "Gravity": 10.0,
-          "LifeTime": 30.0,
+          "Gravity": 1.0,
+          "LifeTime": 5.0,
           "Mass": 1.0,
-          "Friction": 0.3,
-          "ExplosionScale": 0.3,
-          "ImpulseScale": 0.5
+          "Friction": 1.0,
+          "ExplosionScale": 1.0,
+          "ImpulseScale": 1.0
         }
       }
     },
     "ReactionDamage": {
       "Motion": {
-        "MotionName": "{model_name}",
-        "SyncFrame": false,
-        "StopEndFrame": true
+        "MotionName": null,
+        "SyncFrame": true,
+        "StopEndFrame": false
       },
       "MirageAnimations": {
         "TexSrtAnimNames": [
@@ -336,21 +336,21 @@
         "Time": 0.0
       },
       "Effect": {
-        "EffectName": null,
+        "EffectName": "ef_ob_brk_woodbox",
         "LinkMotionStop": false
       },
-      "SoundCue": null,
+      "SoundCue": "obj_wood_box",
       "Kill": {
-        "Type": "None",
+        "Type": "Break",
         "KillTime": 0.0,
         "BreakMotionName": null,
         "Debris": {
-          "Gravity": 10.0,
-          "LifeTime": 30.0,
+          "Gravity": 1.0,
+          "LifeTime": 3.0,
           "Mass": 1.0,
-          "Friction": 0.3,
-          "ExplosionScale": 0.3,
-          "ImpulseScale": 0.5
+          "Friction": 1.0,
+          "ExplosionScale": 1.0,
+          "ImpulseScale": 1.0
         }
       }
     },
